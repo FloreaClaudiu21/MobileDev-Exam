@@ -1,0 +1,69 @@
+{
+  "project_info": {
+    "project_number": "849414011300",
+    "firebase_url": "https://threatre-default-rtdb.firebaseio.com",
+    "project_id": "threatre",
+    "storage_bucket": "threatre.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:849414011300:android:b4013569702a4725ba6931",
+        "android_client_info": {
+          "package_name": "com.example.aplicatiemobile_devpop"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "849414011300-rt6hvejr35c0k1ho2nitlk91nah1qfs0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAKt1nZ3eO_2m0Dgax2vjhYC4TCSP7uih4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "849414011300-rt6hvejr35c0k1ho2nitlk91nah1qfs0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:849414011300:android:1c98bbb74714e116ba6931",
+        "android_client_info": {
+          "package_name": "com.example.examen"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "849414011300-rt6hvejr35c0k1ho2nitlk91nah1qfs0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAKt1nZ3eO_2m0Dgax2vjhYC4TCSP7uih4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "849414011300-rt6hvejr35c0k1ho2nitlk91nah1qfs0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
