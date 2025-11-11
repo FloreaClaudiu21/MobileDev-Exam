@@ -1,8 +1,8 @@
-import 'package:examen/screens/login_screen.dart';
-import 'package:examen/services/auth_service.dart';
 import 'package:flutter/material.dart';
-import '../models/class_model.dart';
+import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
+import '../models/class_model.dart';
+import 'login_screen.dart';
 
 class TeacherDashboard extends StatelessWidget {
   final _firestore = FirestoreService();
@@ -22,6 +22,9 @@ class TeacherDashboard extends StatelessWidget {
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       name: "Class ${DateTime.now().hour}:${DateTime.now().minute}",
       dateTime: DateTime.now().add(Duration(days: 1)),
+      enrolledStudents: [],
+      attendance: {},
+      isStarted: false,
     );
     await _firestore.addClass(newClass);
   }
@@ -44,22 +47,30 @@ class TeacherDashboard extends StatelessWidget {
           width: double.maxFinite,
           child: ListView(
             children: attendance.entries
-                .map((e) => ListTile(
-              leading: Icon(
-                e.value == 'present' ? Icons.check_circle : Icons.cancel,
-                color: e.value == 'present' ? Colors.green : Colors.red,
-              ),
-              title: Text("Student: ${e.key}"),
-              trailing: Text(e.value.toUpperCase(),
+                .map(
+                  (e) => ListTile(
+                leading: Icon(
+                  e.value == 'present' ? Icons.check_circle : Icons.cancel,
+                  color: e.value == 'present' ? Colors.green : Colors.red,
+                ),
+                title: Text("Student: ${e.key}"),
+                trailing: Text(
+                  e.value.toUpperCase(),
                   style: TextStyle(
-                      color: e.value == 'present' ? Colors.green : Colors.red,
-                      fontWeight: FontWeight.bold)),
-            ))
+                    color: e.value == 'present' ? Colors.green : Colors.red,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            )
                 .toList(),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text("Close"))
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Close"),
+          ),
         ],
       ),
     );
@@ -88,10 +99,15 @@ class TeacherDashboard extends StatelessWidget {
       body: StreamBuilder<List<ClassModel>>(
         stream: _firestore.getClassesStream(),
         builder: (context, snapshot) {
-          if (!snapshot.hasData)
+          if (!snapshot.hasData) {
             return Center(child: CircularProgressIndicator());
+          }
 
           final classes = snapshot.data!;
+
+          if (classes.isEmpty) {
+            return Center(child: Text("No classes available"));
+          }
 
           return ListView.builder(
             padding: EdgeInsets.all(12),
@@ -121,51 +137,53 @@ class TeacherDashboard extends StatelessWidget {
                           icon: Icon(Icons.play_arrow),
                           label: Text("Start Class"),
                           style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8))),
+                            backgroundColor: Colors.green,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
+                          ),
                           onPressed: () => _startClass(cls.id),
                         ),
                       ),
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      itemCount: cls.enrolledStudents.length,
-                      itemBuilder: (context, idx) {
-                        final studentId = cls.enrolledStudents[idx];
-                        final status = cls.attendance[studentId] ?? 'absent';
-                        return ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: status == 'present'
-                                ? Colors.green
-                                : Colors.red,
-                            child: Text(studentId[0].toUpperCase(),
-                                style: TextStyle(color: Colors.white)),
-                          ),
-                          title: Text(studentId),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Checkbox(
-                                value: status == 'present',
-                                onChanged: (value) {
-                                  _markAttendance(
-                                      cls.id, studentId, value ?? false);
-                                },
-                              ),
-                              Text(
-                                status.toUpperCase(),
-                                style: TextStyle(
-                                    color: status == 'present'
-                                        ? Colors.green
-                                        : Colors.red,
-                                    fontWeight: FontWeight.bold),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                    if (cls.enrolledStudents.isNotEmpty)
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: cls.enrolledStudents.length,
+                        itemBuilder: (context, idx) {
+                          final studentId = cls.enrolledStudents[idx];
+                          final status = cls.attendance[studentId] ?? 'absent';
+                          return ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: status == 'present'
+                                  ? Colors.green
+                                  : Colors.red,
+                              child: Text(studentId[0].toUpperCase(),
+                                  style: TextStyle(color: Colors.white)),
+                            ),
+                            title: Text(studentId),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Checkbox(
+                                  value: status == 'present',
+                                  onChanged: (value) {
+                                    _markAttendance(
+                                        cls.id, studentId, value ?? false);
+                                  },
+                                ),
+                                Text(
+                                  status.toUpperCase(),
+                                  style: TextStyle(
+                                      color: status == 'present'
+                                          ? Colors.green
+                                          : Colors.red,
+                                      fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: TextButton.icon(
@@ -190,4 +208,5 @@ class TeacherDashboard extends StatelessWidget {
     );
   }
 }
+
 
